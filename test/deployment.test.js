@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 const python = ["python3", "python"].find((cmd) => {
   try { execFileSync(cmd, ["-c", "import yaml"], { stdio: "ignore" }); return true; } catch { return false; }
 });
+assert.ok(python, "These tests need Python with PyYAML: pip install pyyaml");
 const load = (f) => JSON.parse(execFileSync(python, [
   "-c", "import json, sys, yaml; print(json.dumps(yaml.safe_load(sys.stdin)))",
 ], { input: readFileSync(new URL(`../${f}`, import.meta.url), "utf8").replace(/!(reset|override)/g, "") }));

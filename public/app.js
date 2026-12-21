@@ -197,8 +197,9 @@ async function loadLibrary() {
   return links.some((l) => l.classifiedBy === "pending");
 }
 
-// Server settings the page needs. If they can't be read, use this device's time zone and hide the brain button.
-const config = fetch("/api/config").then((r) => r.json()).catch(() => ({})).then((c) => {
+// Server settings the page needs. If two tries fail, use this device's time zone and hide the brain button.
+const readConfig = () => fetch("/api/config").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const config = readConfig().catch(readConfig).catch(() => ({})).then((c) => {
   state.brain = !!c.brain;
   return { timeZone: c.timeZone || undefined };
 });

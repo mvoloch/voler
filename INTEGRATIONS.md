@@ -198,7 +198,7 @@ Accepted values:
 
 Optional, and off until you set it up. If you keep a notes folder or knowledge base, a program of yours can read what you save, suggest what to keep or discard, and file the good items there. Voler holds the queue, the rules and your decisions. The client that reads and files is yours to write; it is not included.
 
-To turn it on, add a key named `brain` to `CLIENT_TOKENS`. Settings, all in `.env`:
+To turn it on, add a key named `brain` to `CLIENT_TOKENS`. If you set another name in `BRAIN_CLIENT`, add its key too: without it the server refuses to start. Settings, all in `.env`:
 
 | Setting | Default | What it does |
 |---|---|---|
