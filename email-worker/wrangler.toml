@@ -1,0 +1,9 @@
+# Deploy with: npx wrangler deploy   (then set the secret: npx wrangler secret put VOLER_TOKEN)
+name = "voler-email"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+VOLER_URL = "https://voler.example.com"
+# Empty: Voler decides with the list in its More tab. Or list addresses to bounce everyone else here.
+ALLOWED_FROM = ""

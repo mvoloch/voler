@@ -1,0 +1,157 @@
+{
+  "name": {
+    "message": "Send to Voler"
+  },
+  "description": {
+    "message": "Right-click a page or link and send it to your reading list."
+  },
+  "actionTitle": {
+    "message": "Send this page to Voler"
+  },
+  "commandDescription": {
+    "message": "Send the current page"
+  },
+  "menuPage": {
+    "message": "Send page to Voler"
+  },
+  "menuLink": {
+    "message": "Send link to Voler"
+  },
+  "menuSelection": {
+    "message": "Send page with the selected text"
+  },
+  "optionsTitle": {
+    "message": "Voler: settings"
+  },
+  "serverLabel": {
+    "message": "Server address"
+  },
+  "serverPlaceholder": {
+    "message": "https://voler.example.com"
+  },
+  "passwordLabel": {
+    "message": "Your Voler password"
+  },
+  "passwordHint": {
+    "message": "The same password you created in Voler's More tab. The extension does not keep the password: it trades it for its own credential, which you can revoke in the More tab."
+  },
+  "saveTest": {
+    "message": "Save and test"
+  },
+  "autoTitle": {
+    "message": "Auto-complete"
+  },
+  "autoText": {
+    "message": "LinkedIn, X and Instagram links saved from your phone arrive without text. With this option, when you open one of them in this browser, the extension reads the page and completes the text in Voler. It only reads pages from these sites that are on your waiting list."
+  },
+  "autoButton": {
+    "message": "Allow auto-complete"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "usingLongKey": {
+    "message": "Using the long key saved earlier. It works normally. To switch to your password, type it and save."
+  },
+  "connected": {
+    "message": "Connected. Type the password only if you want to reconnect."
+  },
+  "errUnreachable": {
+    "message": "Couldn't reach the server. Check the address and your internet connection."
+  },
+  "errWrongPassword": {
+    "message": "Wrong password. Check it and try again. After 5 failures, Voler locks for 15 minutes."
+  },
+  "errLocked": {
+    "message": "Too many wrong attempts. Wait 15 minutes and try again."
+  },
+  "errNoPassword": {
+    "message": "You haven't created a password yet. Open Voler, go to More and create one."
+  },
+  "errOldServer": {
+    "message": "This server runs an old version of Voler. Update the server and try again."
+  },
+  "errRefused": {
+    "message": "The server refused: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errStatus": {
+    "message": "The server answered $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "testing": {
+    "message": "Testing..."
+  },
+  "errBadAddress": {
+    "message": "Invalid address. Use something like https://voler.example.com"
+  },
+  "errPermission": {
+    "message": "Without permission to reach the server, the extension can't send links."
+  },
+  "errTypePassword": {
+    "message": "Type your Voler password."
+  },
+  "errRevoked": {
+    "message": "The saved credential is no longer valid (it was revoked or the key changed). Type the password again."
+  },
+  "ready": {
+    "message": "Done. Right-click any page or link and choose Send to Voler."
+  },
+  "autoOn": {
+    "message": "On."
+  },
+  "autoOnDetail": {
+    "message": "On. The waiting list refreshes every 15 minutes."
+  },
+  "permissionDenied": {
+    "message": "Permission denied."
+  },
+  "deviceName": {
+    "message": "$ARG1$ extension$ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "deviceOn": {
+    "message": " on $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "browserGeneric": {
+    "message": "Browser"
+  },
+  "notifyCompleted": {
+    "message": "Text completed"
+  },
+  "notifyDuplicate": {
+    "message": "Already on the list"
+  },
+  "notifySaved": {
+    "message": "Saved"
+  },
+  "notifyFailed": {
+    "message": "Couldn't save"
+  },
+  "notifyAutoCompleted": {
+    "message": "Voler completed the text"
+  },
+  "errReconnect": {
+    "message": "The connection to Voler is no longer valid. Sign in with your password again."
+  }
+}

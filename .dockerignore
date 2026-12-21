@@ -1,0 +1,13 @@
+node_modules
+data
+dist
+test
+.env
+reader
+docs
+*.md
+setup.sh
+docker-compose.yml
+# Copies of .env left by scripts or other sessions never get committed or built in.
+.env.*
+!.env.example

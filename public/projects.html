@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="projects.title">Projects</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top"><h1 data-i18n="projects.title">Projects</h1><span class="spacer"></span><a class="small" href="/" data-i18n="back">Back</a></header>
+    <p class="muted" data-i18n="projects.intro">Every item is judged against these projects. Two lines are enough: what the project does and what you are looking for in it right now. The more specific, the better the verdict.</p>
+    <form class="projects-form" id="form"></form>
+    <div class="row">
+      <button type="button" class="ghost" id="add" data-i18n="projects.add">Add project</button>
+      <button type="button" id="save" data-i18n="projects.save">Save</button>
+      <button type="button" class="ghost" id="reanalyze" data-i18n="projects.reanalyze">Re-judge the 20 most recent unread</button>
+    </div>
+    <p class="muted" id="hint" data-i18n="projects.hint">Re-judging uses Claude: about US$0.03 per link (estimate).</p>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  <script type="module">
+    import { t } from "/i18n.js";
+    const $ = (id) => document.getElementById(id);
+    const api = async (path, opts = {}) => {
+      const res = await fetch(path, { ...opts, headers: { "content-type": "application/json" }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+      if (res.status === 401) location.href = "/login.html?next=/projects.html";
+      if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+      return res.json();
+    };
+    const toast = (m) => { const box = $("toast"); box.textContent = m; box.hidden = false; setTimeout(() => (box.hidden = true), 3500); };
+    let projects = [];
+
+    function row(p, i) {
+      const div = document.createElement("div");
+      div.className = "prow";
+      div.innerHTML = `<div class="top"><input type="text" id="pn-${i}" aria-label="${t("projectName")}" placeholder="${t("name")}"><label><input type="checkbox" id="pa-${i}"> ${t("active")}</label><button type="button" class="ghost" id="pd-${i}">${t("remove")}</button></div><textarea id="pdesc-${i}" aria-label="${t("description")}" placeholder="${t("descriptionPlaceholder")}"></textarea>`;
+      div.querySelector(`#pn-${i}`).value = p.name;
+      div.querySelector(`#pa-${i}`).checked = p.active !== false;
+      div.querySelector(`#pdesc-${i}`).value = p.description;
+      div.querySelector(`#pd-${i}`).onclick = () => { collect(); projects.splice(i, 1); render(); };
+      return div;
+    }
+    function render() { $("form").replaceChildren(...projects.map(row)); }
+    function collect() {
+      projects = projects.map((_, i) => ({
+        name: $(`pn-${i}`).value.trim(),
+        description: $(`pdesc-${i}`).value.trim(),
+        active: $(`pa-${i}`).checked,
+      }));
+    }
+    $("add").onclick = () => { collect(); projects.push({ name: "", description: "", active: true }); render(); };
+    $("save").onclick = async () => {
+      collect();
+      try {
+        ({ projects } = await api("/api/projects", { method: "PUT", body: { projects } }));
+        render();
+        toast(t("projectsSaved"));
+      } catch (e) { toast(e.message); }
+    };
+    $("reanalyze").onclick = async () => {
+      try {
+        const { queued } = await api("/api/projects/reanalyze", { method: "POST", body: { limit: 20 } });
+        toast(t("reanalyzing", queued));
+      } catch (e) { toast(e.message); }
+    };
+    api("/api/projects").then((d) => { projects = d.projects; render(); }).catch((e) => toast(e.message));
+  </script>
+</body>
+</html>

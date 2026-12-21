@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="install.title">Install Voler</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .wrap h2 { font-size: 17px; margin: 28px 0 6px; }
+    .wrap ol { padding-left: 20px; margin: 6px 0; }
+    .wrap li { margin: 4px 0; }
+    code { background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; font-size: 14px; overflow-wrap: anywhere; }
+    .bm { display: inline-block; margin: 6px 0; padding: 8px 14px; border-radius: var(--radius); background: var(--accent); color: var(--bg); text-decoration: none; }
+    .muted { color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <!-- One block per language; i18n.js keeps the one matching the server's UI_LANG. -->
+  <div class="wrap" data-only="en" hidden>
+    <header class="top"><h1>Install on each device</h1><span class="spacer"></span><a class="small" href="/">Back</a></header>
+    <p class="muted">This server's address: <code class="origin"></code></p>
+
+    <h2>Android (phone and tablet)</h2>
+    <ol>
+      <li>Open this address in <b>Chrome</b> and sign in with your password.</li>
+      <li>Three-dot menu, <b>Install app</b> (or "Add to Home screen").</li>
+      <li>Done. In any app (WhatsApp, Chrome, X, YouTube), long-press the link, <b>Share</b>, <b>Voler</b>.</li>
+      <li>LinkedIn, Instagram or a post without a link: take a screenshot and share the image with <b>Voler</b>. Claude reads the text in the screenshot.</li>
+      <li>Files work too: share a PDF, Word or PowerPoint file, or a WhatsApp chat (in the chat, menu, <b>More</b>, <b>Export chat</b>, then <b>Voler</b>).</li>
+    </ol>
+    <p class="muted">Install from Chrome, not Samsung Internet: Chrome is what puts the app in the Share menu.</p>
+
+    <h2>iPhone and iPad</h2>
+    <p class="muted">Safari doesn't let websites join the Share menu. The way around it is an Apple Shortcut, which does the same thing silently. It uses the long key (APP_TOKEN) from your server's <code>.env</code>, not your password.</p>
+    <ol>
+      <li>Open the <b>Shortcuts</b> app, tap <b>+</b>, name it "Voler".</li>
+      <li>Tap the info icon (i) and turn on <b>Show in Share Sheet</b>. Under accepted types, keep only <b>URLs</b> and <b>Text</b>.</li>
+      <li>Add the <b>Get Contents of URL</b> action:
+        <ul>
+          <li>URL: <code class="origin-api"></code></li>
+          <li>Method: <b>POST</b></li>
+          <li>Headers: <code>Authorization</code> = <code>Bearer YOUR_KEY</code></li>
+          <li>Request Body: <b>JSON</b>, field <code>text</code> (Text) = <b>Shortcut Input</b></li>
+        </ul>
+      </li>
+      <li>Add the <b>Show Notification</b> action with the text "Saved".</li>
+      <li>For screenshots: create a second shortcut "Voler screenshot" that accepts <b>Images</b>, with the actions <b>Convert Image</b> (PNG), <b>Base64 Encode</b> and <b>Get Contents of URL</b> with the same address and header, JSON body with the fields <code>image</code> (the Base64) and <code>mediaType</code> = <code>image/png</code>.</li>
+      <li>Done. In any app, Share, <b>Voler</b>. If it doesn't show, scroll to "Edit Actions" and turn it on.</li>
+    </ol>
+    <p class="muted">The shortcut syncs through iCloud between iPhone and iPad. To read your list on the iPad: Safari, this address, Share, <b>Add to Home Screen</b>.</p>
+
+    <h2>Windows, Mac or Linux (Chrome or Edge)</h2>
+    <ol>
+      <li>Download the <b>Send to Voler</b> extension:
+        <p><a class="bm" href="/extension.zip" download>Download the extension (.zip)</a></p>
+      </li>
+      <li>Unzip it into a <b>permanent folder</b> you won't delete or move. Example: <code>Documents\voler-extension</code>. The browser loads the extension from that folder every time it starts; if the folder goes away, the extension stops.</li>
+      <li>Open <code>edge://extensions</code> (Edge) or <code>chrome://extensions</code> (Chrome) in the address bar.</li>
+      <li>Turn on <b>Developer mode</b>. In Edge it's in the left column; in Chrome, in the top right corner.</li>
+      <li>Click <b>Load unpacked</b> and pick the <code>voler-extension</code> folder you unzipped (the one with <code>manifest.json</code> inside).</li>
+      <li>The settings page opens by itself. Enter the server address, <code class="origin">https://voler.example.com</code>, and <b>your Voler password</b>, the one you created in the More tab. Click <b>Save and test</b>, then <b>Close</b>.</li>
+      <li><b>Right-click</b> a page or link, <b>Send to Voler</b>. Or press <b>Alt+Shift+S</b>. The extension sends the text of the page you are looking at, so it works on LinkedIn, X and Instagram while you're signed in.</li>
+      <li>In the extension settings, click <b>Allow auto-complete</b>: links saved from your phone without text get completed when you open them here.</li>
+      <li>To have the list as an app: open this address in Edge or Chrome, menu, <b>Install Voler</b>.</li>
+    </ol>
+
+    <h2>Windows: send from any app</h2>
+    <p class="muted">Two tools that work outside the browser: <b>Send to &gt; Voler</b> in File Explorer's right-click menu (Word, PDF, PowerPoint, photos, WhatsApp chat exports, up to 50 MB), and a keyboard shortcut that sends whatever you copied (a link in Word or Outlook, a screenshot, text). They sign in with your password, like the extension.</p>
+    <ol>
+      <li><a class="bm" href="/windows.zip" download>Download the Windows tools (.zip)</a></li>
+      <li>Unzip it anywhere and double-click <code>install.cmd</code>. If Windows warns about an unknown app, click <b>More info</b>, <b>Run anyway</b>.</li>
+      <li>Enter this server's address, <code class="origin"></code>, and your Voler password.</li>
+      <li><b>Files:</b> right-click, <b>Send to</b>, <b>Voler</b>. On Windows 11 it's under <b>Show more options</b>.</li>
+      <li><b>Anything else:</b> copy it (Ctrl+C), then press <b>Ctrl+Alt+V</b>. A notification confirms it was saved.</li>
+      <li>To remove: run <code>install.cmd -Uninstall</code> and revoke the computer in the More tab.</li>
+    </ol>
+
+    <h2>Any browser (plan B, nothing to install)</h2>
+    <p>Drag this button to your bookmarks bar. On any page, click it to save:</p>
+    <a class="bm bmlink" href="#">+ Voler</a>
+    <p class="muted">Works in Safari on the iPad and in Firefox too. It uses the login already done in this browser; the bookmark holds no key.</p>
+  </div>
+
+  <div class="wrap" data-only="pt-BR" hidden>
+    <header class="top"><h1>Instalar em cada aparelho</h1><span class="spacer"></span><a class="small" href="/">Voltar</a></header>
+    <p class="muted">Endereço deste servidor: <code class="origin"></code></p>
+
+    <h2>Android (celular e tablet)</h2>
+    <ol>
+      <li>Abra este endereço no <b>Chrome</b> e entre com a sua senha.</li>
+      <li>Menu de três pontos, <b>Instalar app</b> (ou "Adicionar à tela inicial").</li>
+      <li>Pronto. Em qualquer app (WhatsApp, Chrome, X, YouTube), segure o link, <b>Compartilhar</b>, <b>Voler</b>.</li>
+      <li>LinkedIn, Instagram ou post sem link: tire um print e compartilhe a imagem com o <b>Voler</b>. O Claude lê o texto do print.</li>
+      <li>Arquivos também: compartilhe um PDF, Word ou PowerPoint, ou uma conversa do WhatsApp (na conversa, menu, <b>Mais</b>, <b>Exportar conversa</b>, depois <b>Voler</b>).</li>
+    </ol>
+    <p class="muted">Instale pelo Chrome, não pelo Samsung Internet: é o Chrome que coloca o app no menu Compartilhar.</p>
+
+    <h2>iPhone e iPad</h2>
+    <p class="muted">O Safari não deixa sites entrarem no menu Compartilhar. A saída é um Atalho da Apple, que faz o mesmo e funciona em silêncio. Ele usa a chave longa (APP_TOKEN) do <code>.env</code> do seu servidor, não a senha.</p>
+    <ol>
+      <li>Abra o app <b>Atalhos</b>, toque em <b>+</b>, nomeie "Voler".</li>
+      <li>Toque no ícone de informações (i) e ligue <b>Mostrar na Planilha de Compartilhamento</b>. Em tipos aceitos, deixe só <b>URLs</b> e <b>Texto</b>.</li>
+      <li>Adicione a ação <b>Obter Conteúdo do URL</b>:
+        <ul>
+          <li>URL: <code class="origin-api"></code></li>
+          <li>Método: <b>POST</b></li>
+          <li>Cabeçalhos: <code>Authorization</code> = <code>Bearer SUA_CHAVE</code></li>
+          <li>Corpo da solicitação: <b>JSON</b>, campo <code>text</code> (Texto) = <b>Entrada do Atalho</b></li>
+        </ul>
+      </li>
+      <li>Adicione a ação <b>Mostrar Notificação</b> com o texto "Salvo".</li>
+      <li>Para prints: crie um segundo atalho "Voler print" que aceita <b>Imagens</b>, com as ações <b>Converter Imagem</b> (PNG), <b>Codificar em Base64</b> e <b>Obter Conteúdo do URL</b> com o mesmo endereço e cabeçalho, corpo JSON com os campos <code>image</code> (o Base64) e <code>mediaType</code> = <code>image/png</code>.</li>
+      <li>Pronto. Em qualquer app, Compartilhar, <b>Voler</b>. Se não aparecer, role a lista até "Editar ações" e ative.</li>
+    </ol>
+    <p class="muted">O mesmo atalho sincroniza pelo iCloud entre iPhone e iPad. Para ler a lista no iPad: Safari, este endereço, Compartilhar, <b>Adicionar à Tela de Início</b>.</p>
+
+    <h2>Windows, Mac ou Linux (Chrome ou Edge)</h2>
+    <ol>
+      <li>Baixe a extensão <b>Enviar para Voler</b>:
+        <p><a class="bm" href="/extension.zip" download>Baixar a extensão (.zip)</a></p>
+      </li>
+      <li>Descompacte o ZIP numa <b>pasta fixa</b>, que você não vai apagar nem mover. Exemplo: <code>Documentos\voler-extension</code>. O navegador lê a extensão dessa pasta toda vez que abre; se a pasta sumir, a extensão para.</li>
+      <li>Abra <code>edge://extensions</code> (Edge) ou <code>chrome://extensions</code> (Chrome) na barra de endereço.</li>
+      <li>Ligue o <b>Modo de desenvolvedor</b>. No Edge fica na coluna da esquerda; no Chrome, no canto superior direito.</li>
+      <li>Clique em <b>Carregar sem compactação</b> e escolha a pasta <code>voler-extension</code> que você descompactou (a que tem o arquivo <code>manifest.json</code> dentro).</li>
+      <li>A tela de configuração abre sozinha. Informe o endereço do servidor, <code class="origin">https://voler.seudominio.com</code>, e a <b>sua senha do Voler</b>, a mesma que você criou na aba Mais. Clique em <b>Salvar e testar</b> e depois em <b>Fechar</b>.</li>
+      <li>Use o <b>clique direito</b> em uma página ou link, <b>Enviar para Voler</b>. Ou o atalho <b>Alt+Shift+S</b>. A extensão envia o texto da página que você está vendo, então funciona no LinkedIn, X e Instagram logados.</li>
+      <li>Na configuração da extensão, clique em <b>Permitir completar sozinho</b>: links salvos pelo celular sem texto são completados quando você os abre aqui.</li>
+      <li>Para ter a lista como app: abra este endereço no Edge ou Chrome, menu, <b>Instalar Voler</b>.</li>
+    </ol>
+
+    <h2>Windows: enviar de qualquer app</h2>
+    <p class="muted">Duas ferramentas que funcionam fora do navegador: <b>Enviar para &gt; Voler</b> no clique direito do Explorador de Arquivos (Word, PDF, PowerPoint, fotos, conversas exportadas do WhatsApp, até 50 MB), e um atalho de teclado que envia o que você copiou (um link no Word ou no Outlook, um print, um texto). Elas entram com a sua senha, como a extensão.</p>
+    <ol>
+      <li><a class="bm" href="/windows.zip" download>Baixar as ferramentas para Windows (.zip)</a></li>
+      <li>Descompacte em qualquer pasta e dê dois cliques em <code>install.cmd</code>. Se o Windows avisar sobre app desconhecido, clique em <b>Mais informações</b>, <b>Executar assim mesmo</b>.</li>
+      <li>Informe o endereço deste servidor, <code class="origin"></code>, e a sua senha do Voler.</li>
+      <li><b>Arquivos:</b> clique direito, <b>Enviar para</b>, <b>Voler</b>. No Windows 11 fica em <b>Mostrar mais opções</b>.</li>
+      <li><b>Qualquer outra coisa:</b> copie (Ctrl+C) e aperte <b>Ctrl+Alt+V</b>. Uma notificação confirma que salvou.</li>
+      <li>Para remover: rode <code>install.cmd -Uninstall</code> e revogue o computador na aba Mais.</li>
+    </ol>
+
+    <h2>Qualquer navegador (plano B, sem instalar nada)</h2>
+    <p>Arraste este botão para a barra de favoritos. Em qualquer página, clique nele para salvar:</p>
+    <a class="bm bmlink" href="#">+ Voler</a>
+    <p class="muted">Funciona também no Safari do iPad e no Firefox. Usa o login já feito neste navegador; não guarda a chave no favorito.</p>
+  </div>
+  <script type="module">
+    import "/i18n.js";
+    const o = location.origin;
+    document.querySelectorAll(".origin").forEach((e) => (e.textContent = o));
+    document.querySelectorAll(".origin-api").forEach((e) => (e.textContent = o + "/api/links"));
+    const bm = "javascript:void(window.open('" + o +
+      "/share?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title)))";
+    document.querySelectorAll(".bmlink").forEach((a) => (a.href = bm));
+  </script>
+</body>
+</html>

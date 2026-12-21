@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title data-msg="optionsTitle">Voler</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 460px; margin: 32px auto; padding: 0 16px; color: #1b1d21; }
+    label { display: block; margin-top: 14px; font-weight: 600; }
+    input { width: 100%; padding: 8px 10px; margin-top: 4px; border: 1px solid #ccc; border-radius: 8px; font: inherit; box-sizing: border-box; }
+    button { margin-top: 16px; padding: 9px 16px; border: 0; border-radius: 8px; background: #1f3a5f; color: #fff; font: inherit; cursor: pointer; }
+    button.secondary { background: #e8ebf0; color: #1b1d21; }
+    button:disabled { opacity: .6; cursor: default; }
+    .hint { margin: 4px 0 0; color: #646a73; font-size: 13px; }
+    .status { margin-top: 12px; color: #646a73; }
+    .status.ok { color: #2f6b45; }
+    .status.err { color: #a33a2c; font-weight: 600; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1 data-msg="name">Send to Voler</h1>
+  <form id="form">
+    <label for="server" data-msg="serverLabel">Server address</label>
+    <input id="server" type="url" data-msg-placeholder="serverPlaceholder" autocomplete="url" required>
+    <label for="password" data-msg="passwordLabel">Your Voler password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <p class="hint" id="pw-hint" data-msg="passwordHint"></p>
+    <button id="save" type="submit" data-msg="saveTest">Save and test</button>
+  </form>
+  <p class="status" id="status" role="status"></p>
+  <hr style="margin:24px 0;border:0;border-top:1px solid #ddd">
+  <h2 style="font-size:17px" data-msg="autoTitle">Auto-complete</h2>
+  <p data-msg="autoText"></p>
+  <button id="auto" type="button" data-msg="autoButton">Allow auto-complete</button>
+  <p class="status" id="auto-status" role="status"></p>
+  <button id="close" type="button" class="secondary" data-msg="close" hidden>Close</button>
+  <script src="options.js"></script>
+</body>
+</html>

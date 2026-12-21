@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voler</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="login">
+    <h1>Voler</h1>
+    <form method="post" action="/login">
+      <input type="password" name="token" placeholder="Password or access key" data-i18n-attr="placeholder:login.placeholder;aria-label:login.placeholder" aria-label="Password or access key" autocomplete="current-password" required autofocus>
+      <input type="hidden" name="next" id="next">
+      <button type="submit" data-i18n="login.submit">Sign in</button>
+      <div class="err" id="err" hidden data-i18n="login.wrong">Wrong password or key.</div>
+      <div class="err" id="locked" hidden data-i18n="login.locked">Too many wrong attempts. Wait 15 minutes and try again.</div>
+    </form>
+    <p data-i18n="login.hint">You sign in once per device and stay signed in for a year. After that, Share works directly.</p>
+  </main>
+  <script type="module">
+    import "/i18n.js";
+    const q = new URLSearchParams(location.search);
+    document.getElementById("next").value = q.get("next") || "/";
+    const error = q.get("error") || q.get("erro");
+    if (error === "locked" || error === "bloqueado") document.getElementById("locked").hidden = false;
+    else if (error) document.getElementById("err").hidden = false;
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "voler",
+  "version": "0.5.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Self-hosted reading inbox that sorts every saved link and judges it against your projects",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mvoloch/voler.git"
+  },
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "build:extension": "node scripts/build-extension.mjs && node scripts/build-extension.mjs windows dist/voler-windows.zip voler-windows",
+    "test": "node --test --test-force-exit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.6.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

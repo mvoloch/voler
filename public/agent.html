@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="agent.title">Curator agent</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top"><h1 data-i18n="agent.title">Curator agent</h1><span class="spacer"></span><a class="small" href="/" data-i18n="back">Back</a></header>
+    <p class="muted" data-i18n="agent.intro">Runs on its own, once a week by default. It reorganizes topics and subtopics, fixes classifications and writes a digest. Links you moved by hand stay put. Every change can be undone.</p>
+    <div class="row">
+      <button id="run" data-i18n="agent.run">Run now</button>
+      <button id="digest" class="ghost" data-i18n="agent.runDigest">Run and write a digest</button>
+      <span class="muted" id="status"></span>
+    </div>
+
+    <h2 class="group" data-i18n="agent.lastDigest">Latest digest</h2>
+    <div class="digest" id="digest-body"><p class="muted" data-i18n="agent.noDigest">No digest yet.</p></div>
+
+    <h2 class="group" data-i18n="agent.history">Change history</h2>
+    <ul class="journal" id="journal"></ul>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  <script type="module">
+    import { t, fmtDate, fmtDateTime } from "/i18n.js";
+    const $ = (id) => document.getElementById(id);
+    const api = async (path, opts = {}) => {
+      const res = await fetch(path, { ...opts, headers: { "content-type": "application/json" }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+      if (res.status === 401) location.href = "/login.html?next=/agent.html";
+      if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+      return res.json();
+    };
+    const toast = (m) => { const box = $("toast"); box.textContent = m; box.hidden = false; setTimeout(() => (box.hidden = true), 3500); };
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    // Minimal, safe Markdown: escapes everything before formatting; only http(s) links.
+    function md(src) {
+      const inline = (s) => esc(s)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      let html = "", inList = false;
+      for (const line of src.split("\n")) {
+        const li = line.match(/^\s*[-*]\s+(.*)/) || line.match(/^\s*\d+\.\s+(.*)/);
+        if (li) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${inline(li[1])}</li>`; continue; }
+        if (inList) { html += "</ul>"; inList = false; }
+        const h = line.match(/^(#{1,3})\s+(.*)/);
+        if (h) html += `<h3>${inline(h[2])}</h3>`;
+        else if (line.trim()) html += `<p>${inline(line)}</p>`;
+      }
+      return html + (inList ? "</ul>" : "");
+    }
+
+    let poll;
+    async function load() {
+      const [{ running, lastRun, journal }, { digest }] = await Promise.all([api("/api/curator?limit=100"), api("/api/digests/latest")]);
+      $("status").textContent = running ? t("agentRunning") : lastRun ? t("agentLast", fmtDateTime(lastRun)) : t("agentNever");
+      $("run").disabled = $("digest").disabled = running;
+      if (digest) $("digest-body").innerHTML = `<p class="muted">${fmtDate(digest.at)}</p>` + md(digest.markdown);
+      const list = $("journal");
+      list.replaceChildren(...journal.map((e) => {
+        const li = document.createElement("li");
+        if (e.undone) li.className = "undone";
+        const what = document.createElement("div");
+        what.className = "what";
+        const n = new Set(e.changes.map((c) => c.linkId || c.name)).size;
+        what.innerHTML = `<div>${esc(e.summary || e.action)}</div><div class="when">${fmtDateTime(e.at)} · ${esc(e.actor)} · ${esc(e.action)}${n ? ` · ${t("itemsShort", n)}` : ""}${e.undone ? ` · ${t("undone")}` : ""}</div>`;
+        li.append(what);
+        if (e.changes.length && !e.undone) {
+          const b = document.createElement("button");
+          b.className = "ghost";
+          b.textContent = t("undo");
+          b.onclick = async () => { await api(`/api/journal/${e.id}/undo`, { method: "POST" }); toast(t("undoneToast")); load(); };
+          li.append(b);
+        }
+        return li;
+      }));
+      clearTimeout(poll);
+      if (running) poll = setTimeout(load, 4000);
+    }
+    const start = (digest) => async () => {
+      await api("/api/curator/run", { method: "POST", body: { digest } });
+      toast(t("agentStarted"));
+      setTimeout(load, 800);
+    };
+    $("run").onclick = start(false);
+    $("digest").onclick = start(true);
+    load().catch((e) => toast(e.message));
+  </script>
+</body>
+</html>

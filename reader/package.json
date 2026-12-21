@@ -1,0 +1,10 @@
+{
+  "name": "voler-reader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Optional reader: opens, in a logged-in browser, the links the server could not read",
+  "type": "module",
+  "main": "reader.js",
+  "scripts": { "start": "node reader.js", "test": "node --test" },
+  "dependencies": { "playwright": "1.63.0" }
+}

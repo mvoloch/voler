@@ -1,0 +1,98 @@
+# Voler: server + optional reader.
+#   Server only:             docker compose up -d
+#   With the reader:         docker compose --profile reader up -d
+#   Sign in to reader sites: docker compose stop reader && docker compose run --rm --service-ports reader-login
+name: voler
+services:
+  voler:
+    build: .
+    networks: [default, internal_net]
+    env_file: .env
+    environment:
+      DATA_FILE: /data/links.json
+      UI_LANG: ${UI_LANG:-en}
+      # .env holds the transcriber key too; the server never needs it.
+      TRANSCRIBER_TOKEN: ""
+    volumes:
+      - voler-data:/data
+    ports:
+      # This machine only; your tunnel (Cloudflare, Tailscale) or reverse proxy publishes it over HTTPS.
+      - "${BIND_ADDR:-127.0.0.1}:${HOST_PORT:-8080}:8080"
+    restart: unless-stopped
+    mem_limit: 512m
+
+  reader:
+    build: ./reader
+    profiles: ["reader"]
+    networks: [internal_net]
+    command: ["loop"]
+    environment:
+      VOLER_URL: http://voler:8080
+      READER_TOKEN: ${READER_TOKEN:?run ./setup.sh first}
+      INTERVAL_MINUTES: ${READER_INTERVAL_MINUTES:-10}
+      APP_LANG: ${APP_LANG:-en}
+      # 0 = no daily cap per site (the 20-60 s pause between pages still applies). Set a number to limit it.
+      PER_SITE_PER_DAY: ${READER_PER_SITE_PER_DAY:-0}
+      TRANSCRIBER_URL: http://transcriber:8090
+      TRANSCRIBER_TOKEN: ${TRANSCRIBER_TOKEN:?run ./setup.sh first}
+      EGRESS_PROXY: http://egress:3128
+      READER_CDP_URL: ${READER_CDP_URL:-}
+    volumes:
+      - reader-profile:/profile
+      - reader-state:/state
+    depends_on: [voler, transcriber, egress]
+    restart: unless-stopped
+    mem_limit: 1536m
+    shm_size: 512m
+
+  # Turns the audio of video posts into text, on this machine (faster-whisper). Only the reader talks to it.
+  transcriber:
+    build: ./transcriber
+    networks: [internal_net]
+    depends_on: [egress]
+    profiles: ["reader"]
+    environment:
+      TRANSCRIBER_TOKEN: ${TRANSCRIBER_TOKEN:?run ./setup.sh first}
+      PROXY_URL: http://egress:3128
+      HTTP_PROXY: http://egress:3128
+      HTTPS_PROXY: http://egress:3128
+      http_proxy: http://egress:3128
+      https_proxy: http://egress:3128
+      NO_PROXY: voler,transcriber,localhost
+      WHISPER_MODEL: ${WHISPER_MODEL:-large-v3-turbo}
+      WHISPER_THREADS: ${WHISPER_THREADS:-4}
+    volumes:
+      - whisper-models:/models
+    restart: unless-stopped
+    cpus: 4
+    mem_limit: 4g
+
+  egress:
+    build: ./egress
+    profiles: ["reader"]
+    networks: [internal_net, outbound]
+    restart: unless-stopped
+    mem_limit: 256m
+
+  # Opens the reader's browser with a screen (noVNC on port 6080) so you can sign in once.
+  reader-login:
+    build: ./reader
+    profiles: ["login"]
+    command: ["login"]
+    volumes:
+      - reader-profile:/profile
+    ports:
+      # This machine only by default. To reach it from another computer, use a private IP (e.g. Tailscale).
+      - "${LOGIN_BIND:-127.0.0.1}:6080:6080"
+    shm_size: 512m
+
+networks:
+  internal_net:
+    internal: true
+  outbound: {}
+
+volumes:
+  voler-data:
+  reader-profile:
+  reader-state:
+  whisper-models:

@@ -1,0 +1,157 @@
+{
+  "name": {
+    "message": "Enviar para Voler"
+  },
+  "description": {
+    "message": "Clique direito em uma página ou link e envie para sua lista de leitura."
+  },
+  "actionTitle": {
+    "message": "Enviar esta página para Voler"
+  },
+  "commandDescription": {
+    "message": "Enviar página atual"
+  },
+  "menuPage": {
+    "message": "Enviar página para Voler"
+  },
+  "menuLink": {
+    "message": "Enviar link para Voler"
+  },
+  "menuSelection": {
+    "message": "Enviar página com o trecho selecionado"
+  },
+  "optionsTitle": {
+    "message": "Voler: configuração"
+  },
+  "serverLabel": {
+    "message": "Endereço do servidor"
+  },
+  "serverPlaceholder": {
+    "message": "https://voler.seudominio.com"
+  },
+  "passwordLabel": {
+    "message": "Sua senha do Voler"
+  },
+  "passwordHint": {
+    "message": "A mesma senha que você criou na aba Mais do Voler. A extensão não guarda a senha: ela troca a senha por uma credencial própria, que você pode revogar na aba Mais."
+  },
+  "saveTest": {
+    "message": "Salvar e testar"
+  },
+  "autoTitle": {
+    "message": "Completar sozinho"
+  },
+  "autoText": {
+    "message": "Links do LinkedIn, X e Instagram salvos pelo celular chegam sem o texto. Com esta opção, quando você abrir um deles neste navegador, a extensão lê a página e completa o texto no Voler. Ela só lê páginas desses sites que estejam na sua lista de espera."
+  },
+  "autoButton": {
+    "message": "Permitir completar sozinho"
+  },
+  "close": {
+    "message": "Fechar"
+  },
+  "usingLongKey": {
+    "message": "Usando a chave longa salva antes. Funciona normalmente. Para trocar pela senha, digite a senha e salve."
+  },
+  "connected": {
+    "message": "Conectado. Digite a senha só se quiser conectar de novo."
+  },
+  "errUnreachable": {
+    "message": "Não consegui falar com o servidor. Confira o endereço e a internet."
+  },
+  "errWrongPassword": {
+    "message": "Senha incorreta. Confira e tente de novo. Depois de 5 erros, o Voler bloqueia por 15 minutos."
+  },
+  "errLocked": {
+    "message": "Muitas tentativas erradas. Espere 15 minutos e tente de novo."
+  },
+  "errNoPassword": {
+    "message": "Você ainda não criou uma senha. Abra o Voler, vá em Mais e crie a senha."
+  },
+  "errOldServer": {
+    "message": "Este servidor está numa versão antiga do Voler. Atualize o servidor e tente de novo."
+  },
+  "errRefused": {
+    "message": "O servidor recusou: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errStatus": {
+    "message": "O servidor respondeu $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "testing": {
+    "message": "Testando..."
+  },
+  "errBadAddress": {
+    "message": "Endereço inválido. Use algo como https://voler.seudominio.com"
+  },
+  "errPermission": {
+    "message": "Sem a permissão para acessar o servidor, a extensão não consegue enviar links."
+  },
+  "errTypePassword": {
+    "message": "Digite a sua senha do Voler."
+  },
+  "errRevoked": {
+    "message": "A credencial salva não vale mais (foi revogada ou a chave mudou). Digite a senha de novo."
+  },
+  "ready": {
+    "message": "Pronto. Clique direito em qualquer página ou link e escolha Enviar para Voler."
+  },
+  "autoOn": {
+    "message": "Ligado."
+  },
+  "autoOnDetail": {
+    "message": "Ligado. A lista de espera é atualizada a cada 15 minutos."
+  },
+  "permissionDenied": {
+    "message": "Permissão negada."
+  },
+  "deviceName": {
+    "message": "Extensão $ARG1$$ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "deviceOn": {
+    "message": " no $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "browserGeneric": {
+    "message": "Navegador"
+  },
+  "notifyCompleted": {
+    "message": "Texto completado"
+  },
+  "notifyDuplicate": {
+    "message": "Já estava na lista"
+  },
+  "notifySaved": {
+    "message": "Salvo"
+  },
+  "notifyFailed": {
+    "message": "Não foi possível salvar"
+  },
+  "notifyAutoCompleted": {
+    "message": "Voler completou o texto"
+  },
+  "errReconnect": {
+    "message": "A conexão com o Voler não vale mais. Entre com a sua senha de novo."
+  }
+}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>Voler</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main class="shell">
+    <!-- Now: what to read first -->
+    <section id="tab-now" class="tab" aria-labelledby="h-now">
+      <header class="head">
+        <h1 id="h-now" data-i18n="now.title">Read now</h1>
+        <p class="sub" id="now-sub"></p>
+      </header>
+      <div class="timechips" role="radiogroup" aria-label="Time available" data-i18n-attr="aria-label:now.time" id="time"></div>
+      <div id="arriving"></div>
+      <h2 class="label" id="first-label" data-i18n="now.first">Start here</h2>
+      <ol class="list featured" id="first"></ol>
+      <h2 class="label" id="act-label" hidden data-i18n="now.act">Ready to act</h2>
+      <ol class="list" id="act"></ol>
+      <h2 class="label" id="rest-label" data-i18n="now.rest">Also in the queue</h2>
+      <ol class="list" id="rest"></ol>
+      <div class="empty" id="now-empty" hidden>
+        <p><strong data-i18n="now.empty">Nothing in the queue.</strong></p>
+        <p data-i18n="now.emptyHint">Share a link to Voler from your phone, or tap + to paste one.</p>
+      </div>
+      <button class="needs" id="needs" hidden></button>
+    </section>
+
+    <!-- Library: everything, organized -->
+    <section id="tab-library" class="tab" aria-labelledby="h-bib" hidden>
+      <header class="head">
+        <h1 id="h-bib" data-i18n="lib.title">Library</h1>
+      </header>
+      <div class="searchrow">
+        <input type="search" id="q" placeholder="Search" aria-label="Search the library" data-i18n-attr="placeholder:lib.search;aria-label:lib.searchLabel" autocomplete="off">
+        <button class="filterbtn" id="open-filters" data-i18n="filter" type="button">Filter</button>
+        <button class="filterbtn" id="open-triage" type="button" hidden></button>
+      </div>
+      <div class="seg" role="tablist" aria-label="Group by" data-i18n-attr="aria-label:lib.groupBy" id="groupby">
+        <button role="tab" data-g="topic" aria-selected="true" data-i18n="lib.byTopic">Topic</button>
+        <button role="tab" data-g="project" aria-selected="false" data-i18n="lib.byProject">Project</button>
+        <button role="tab" data-g="date" aria-selected="false" data-i18n="lib.byDate">Date</button>
+      </div>
+      <p class="sub" id="bib-sub"></p>
+      <div id="triage" hidden></div>
+      <div id="groups"></div>
+      <div class="empty" id="bib-empty" hidden><p data-i18n="lib.empty">Nothing matches these filters.</p><button class="textbtn" id="clear-empty" type="button" data-i18n="lib.clear">Clear filters</button></div>
+    </section>
+
+    <!-- Projects -->
+    <section id="tab-projects" class="tab" aria-labelledby="h-proj" hidden>
+      <header class="head">
+        <h1 id="h-proj" data-i18n="proj.title">Projects</h1>
+        <p class="sub" data-i18n="proj.sub">The items Claude linked to each project.</p>
+      </header>
+      <div id="projects"></div>
+      <a class="textbtn" href="/projects.html" data-i18n="proj.edit">Edit projects</a>
+    </section>
+
+    <!-- More -->
+    <section id="tab-more" class="tab" aria-labelledby="h-more" hidden>
+      <header class="head"><h1 id="h-more" data-i18n="more.title">More</h1></header>
+      <form class="keybox" id="pw-form">
+        <strong data-i18n="more.pw">Your sign-in password</strong>
+        <span class="sub" id="pw-status" data-i18n="more.checking">Checking...</span>
+        <input type="password" id="pw-input" placeholder="New password (8 characters or more)" autocomplete="new-password" aria-label="New password" data-i18n-attr="placeholder:more.pwNew;aria-label:more.pwNewLabel">
+        <input type="password" id="pw-confirm" placeholder="Repeat the password" autocomplete="new-password" aria-label="Repeat the password" data-i18n-attr="placeholder:more.pwRepeat;aria-label:more.pwRepeat">
+        <button class="primary" type="submit" data-i18n="more.pwSave">Save password</button>
+        <span class="sub" data-i18n="more.pwHint">Use an easy-to-remember phrase of 3 or 4 words. It works for signing in here and in the browser extension. The long key still works for the iPhone/iPad Shortcut and in case you forget the password.</span>
+      </form>
+      <section class="keybox" id="dev-box" aria-labelledby="dev-h">
+        <strong id="dev-h" data-i18n="more.dev">Connected extensions</strong>
+        <span class="sub" id="dev-status" data-i18n="more.checking">Checking...</span>
+        <ul class="devlist" id="dev-list"></ul>
+        <span class="sub" data-i18n="more.devHint">Every browser that signed in to the extension with your password shows up here. It can only save and list links. Revoke the one on a lost computer or one you no longer use.</span>
+      </section>
+      <section class="keybox" id="mail-box" aria-labelledby="mail-h">
+        <strong id="mail-h" data-i18n="more.mail">Who can email Voler</strong>
+        <span class="mailaddr" id="mail-addr" hidden></span>
+        <span class="sub" data-i18n="more.mailHint">Mail from these addresses goes straight into your list. Mail from anyone else waits below until you approve the sender.</span>
+        <ul class="devlist" id="mail-list"></ul>
+        <form class="row2" id="mail-form">
+          <input type="email" id="mail-input" placeholder="you@example.com" aria-label="Email address" data-i18n-attr="aria-label:more.mailLabel;placeholder:more.mailExample" autocomplete="email">
+          <button class="primary" type="submit" data-i18n="more.mailAdd">Add</button>
+        </form>
+        <strong id="pending-h" hidden data-i18n="more.pending">Waiting for your OK</strong>
+        <ul class="devlist" id="pending-list"></ul>
+      </section>
+      <form class="keybox" id="notion-form">
+        <strong data-i18n="more.notion">Tasks in Notion</strong>
+        <span class="sub" id="notion-status" data-i18n="more.checking">Checking...</span>
+        <input type="password" id="notion-token" placeholder="ntn_..." autocomplete="off" aria-label="Notion integration token" data-i18n-attr="aria-label:more.notionToken">
+        <input type="url" id="notion-db" placeholder="https://www.notion.so/..." aria-label="Link to the Notion database" data-i18n-attr="aria-label:more.notionDb">
+        <button class="primary" type="submit" data-i18n="more.notionSave">Connect</button>
+        <span class="sub" data-i18n-html="more.notionHint">Create an internal integration at <b>notion.so/profile/integrations</b> and copy its token. In Notion, open your task database, menu <b>•••</b>, <b>Connections</b>, add the integration, then paste the database link here.</span>
+      </form>
+      <form class="keybox" id="key-form">
+        <strong data-i18n="more.key">Claude API key</strong>
+        <span class="sub" id="key-status" data-i18n="more.checking">Checking...</span>
+        <input type="password" id="key-input" placeholder="sk-ant-..." autocomplete="off" aria-label="Anthropic API key" data-i18n-attr="aria-label:more.keyLabel">
+        <button class="primary" type="submit" data-i18n="more.keySave">Save key</button>
+        <span class="sub" data-i18n="more.keyHint">Create one at console.anthropic.com. It stays on your server only. Without it, links are sorted by keywords and get no verdict.</span>
+      </form>
+      <nav class="menu">
+        <a href="/agent.html"><strong data-i18n="more.agent">Agent and weekly digest</strong><span data-i18n="more.agentSub">Change history and the latest digest</span></a>
+        <a href="/projects.html"><strong data-i18n="more.projects">Edit projects</strong><span data-i18n="more.projectsSub">What Claude uses to judge each item</span></a>
+        <a href="/install.html"><strong data-i18n="more.install">Install on your devices</strong><span data-i18n="more.installSub">Android, iPhone, iPad and Windows</span></a>
+        <a href="/export.md"><strong data-i18n="more.export">Export everything</strong><span data-i18n="more.exportSub">Markdown file with every link</span></a>
+      </nav>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" type="button" aria-label="Add link" data-i18n-attr="aria-label:add.fab">+</button>
+
+  <nav class="tabbar" aria-label="Sections" data-i18n-attr="aria-label:nav.sections">
+    <a href="#now" data-tab="now"><span class="ico" aria-hidden="true">◎</span><span data-i18n="nav.now">Now</span></a>
+    <a href="#library" data-tab="library"><span class="ico" aria-hidden="true">≡</span><span data-i18n="nav.library">Library</span></a>
+    <a href="#projects" data-tab="projects"><span class="ico" aria-hidden="true">◇</span><span data-i18n="nav.projects">Projects</span></a>
+    <a href="#more" data-tab="more"><span class="ico" aria-hidden="true">···</span><span data-i18n="nav.more">More</span></a>
+  </nav>
+
+  <!-- Item detail -->
+  <dialog id="detail" class="sheet" aria-labelledby="d-title"><div id="detail-body"></div></dialog>
+
+  <!-- Filters -->
+  <dialog id="filters" class="sheet" aria-labelledby="f-title">
+    <div class="sheet-head"><h2 id="f-title" data-i18n="filters.title">Filter</h2><button class="textbtn" id="f-clear" type="button" data-i18n="filters.clear">Clear</button></div>
+    <div id="filter-body"></div>
+    <button class="primary wide" id="f-apply" type="button" data-i18n="filters.apply">Show results</button>
+  </dialog>
+
+  <!-- Add link -->
+  <dialog id="add" class="sheet" aria-labelledby="a-title">
+    <form id="add-form" method="dialog">
+      <h2 id="a-title" data-i18n="add.title">Add link</h2>
+      <input type="url" id="add-url" placeholder="Paste the link here" data-i18n-attr="placeholder:add.placeholder" required>
+      <div class="row2"><button class="ghostbtn" value="cancel" formnovalidate type="submit" data-i18n="add.cancel">Cancel</button><button class="primary" id="add-save" type="submit" value="save" data-i18n="add.save">Save</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
