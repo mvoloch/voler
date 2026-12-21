@@ -15,7 +15,8 @@ COPY src ./src
 COPY public ./public
 COPY --from=extension /build/dist/ ./dist/
 ENV NODE_ENV=production PORT=8080 DATA_FILE=/data/links.json
-RUN mkdir -p /data && chown node:node /data
+# A clone made with a strict umask has files only its owner can read; the app runs as another user.
+RUN chmod -R a+rX package.json package-lock.json src public dist && mkdir -p /data && chown node:node /data
 USER node
 VOLUME ["/data"]
 EXPOSE 8080

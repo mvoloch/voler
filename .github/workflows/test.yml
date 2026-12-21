@@ -31,5 +31,8 @@ jobs:
       - name: Quick start from the README
         run: |
           printf 'en\n\n\n\n' | ./setup.sh
+          chmod -R go= .  # as in a clone made with umask 077
           docker compose up -d --build --wait
           curl -fsS http://127.0.0.1:8080/healthz
+          docker compose --profile reader build egress
+          docker compose run --rm --no-deps egress node --check proxy.js
