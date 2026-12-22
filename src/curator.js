@@ -170,12 +170,13 @@ export function createCurator(store, pipeline, { intervalHours = 24, autoArchive
       },
     ];
 
+    let misses = 0;
     for (let turn = 0; turn < MAX_TURNS && !state.done; turn++) {
       let response;
       try {
         response = await client.beta.messages.create({
           model: CURATOR_MODEL,
-          max_tokens: 16000,
+          max_tokens: 20000,
           ...fallbackParams(CURATOR_MODEL),
           output_config: { effort: "medium" },
           system: SYSTEM,
@@ -187,6 +188,13 @@ export function createCurator(store, pipeline, { intervalHours = 24, autoArchive
         state.summary = t.curatorStopped(kind);
         break;
       }
+      // Models after 5.5 can stop without matching a tool's schema: drop that response and ask again, once in a row.
+      if (response.stop_reason === "schema_enforcement_failed") {
+        if (++misses < 2) continue;
+        state.summary = t.curatorStopped(response.stop_reason);
+        break;
+      }
+      misses = 0;
       // The whole content goes back into the conversation, thinking blocks included.
       messages.push({ role: "assistant", content: response.content });
       if (response.stop_reason === "refusal") {

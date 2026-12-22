@@ -6,7 +6,7 @@ import path from "node:path";
 import { Store, topProject, suggest } from "../src/store.js";
 import { createPipeline } from "../src/pipeline.js";
 import { analyzeForProjects } from "../src/analyze.js";
-import { fallbackParams } from "../src/llm.js";
+import { fallbackParams, structured } from "../src/llm.js";
 
 const tmp = () => new Store(path.join(os.tmpdir(), `an-${process.pid}-${Math.random()}.json`)).load();
 
@@ -42,13 +42,33 @@ test("analysis sorts projects, drops made-up names and records its basis", async
   const req = client.calls[0];
   assert.deepEqual(req.output_config.format.schema.properties.projects.items.properties.name.enum, ["delay-tracker", "running-plan"]);
   assert.match(req.messages[0].content, /delay-tracker: delays/);
-  assert.equal(req.model, "claude-sonnet-5-5");
+  assert.equal(req.model, "claude-sonnet-5-6");
   assert.equal(req.fallbacks, "default");
 });
 
 test("fallback is only sent to models that accept it", () => {
   assert.deepEqual(fallbackParams("claude-haiku-5-5"), {});
   assert.equal(fallbackParams("claude-sonnet-5-5").fallbacks, "default");
+  assert.equal(fallbackParams("claude-sonnet-5-6").fallbacks, "default");
+  assert.equal(fallbackParams("claude-opus-5-6").fallbacks, "default");
+});
+
+test("a response that misses the schema is retried once, then reported", async () => {
+  const stops = (list) => {
+    const calls = [];
+    return { calls, beta: { messages: { create: async (req) => {
+      calls.push(req);
+      const stop_reason = list[calls.length - 1];
+      return { stop_reason, model: req.model, content: stop_reason === "end_turn" ? [{ type: "text", text: '{"ok":true}' }] : [] };
+    } } } };
+  };
+  const ask = (client) => structured({ model: "claude-sonnet-5-6", system: "s", content: "c", schema: {}, client });
+  const recovers = stops(["schema_enforcement_failed", "end_turn"]);
+  assert.deepEqual((await ask(recovers)).data, { ok: true });
+  assert.equal(recovers.calls.length, 2);
+  const fails = stops(["schema_enforcement_failed", "schema_enforcement_failed"]);
+  await assert.rejects(ask(fails), /did not match the requested format/);
+  assert.equal(fails.calls.length, 2);
 });
 
 test("login-walled page is flagged and completed when text arrives", async () => {

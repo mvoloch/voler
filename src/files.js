@@ -150,7 +150,7 @@ async function readPdf(buffer, client) {
       ],
       schema,
       effort: "low",
-      maxTokens: 8000,
+      maxTokens: 16000,
       client,
     });
     return data;

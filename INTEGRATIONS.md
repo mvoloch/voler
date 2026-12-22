@@ -39,7 +39,7 @@ MCP gives the assistant these tools: `save_link`, `suggest_reading`, `search_lin
 
 ```js
 const response = await client.beta.messages.create({
-  model: "claude-opus-5-5",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
   betas: ["mcp-client-2025-11-20"],
   mcp_servers: [{ type: "url", name: "voler", url: "https://YOUR_DOMAIN/mcp", authorization_token: "ASSISTANT_KEY" }],
@@ -131,7 +131,7 @@ Limits: Cloudflare accepts messages up to 25 MB including attachments, and attac
 Triage says whether something is worth reading. The **action plan** says what to do with it: Claude reads the whole piece (the full page, or the original file) against your projects and writes the key takeaways with evidence, where it applies in each project with a first step, up to 3 next steps, a ready task, a prompt to hand to another AI, a short message to share, and caveats.
 - On demand: **Make an action plan** in the item's detail.
 - Automatically: items judged "worth reading" with high priority get one right after triage, up to `DEEP_DIVE_DAILY_LIMIT` per day (default 10). Turn it off with `DEEP_DIVE_AUTO=off`.
-- Model: `DEEP_DIVE_MODEL` (default `claude-sonnet-5-5`) at `DEEP_DIVE_EFFORT` (default `medium`). Roughly a few US cents per plan, depending on length.
+- Model: `DEEP_DIVE_MODEL` (default `claude-sonnet-5-6`) at `DEEP_DIVE_EFFORT` (default `medium`). Roughly a few US cents per plan, depending on length.
 
 From a plan, one tap: share (the phone's share sheet), ask Claude or ChatGPT (opens with the prompt filled in, and copies it), copy the task, or **send to an agent**. Each item also has a stage: has a plan, in progress, applied (with a one-line outcome) or dropped. Now shows a "Ready to act" list.
 

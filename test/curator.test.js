@@ -72,6 +72,23 @@ test("agent uses tools, moves links, describes a topic, writes the digest and fi
   assert.equal(store.get(ids[0]).category, "Technology");
 });
 
+test("a response that misses a tool schema is dropped and asked again; twice in a row stops the round", async () => {
+  const make = async () => {
+    const store = await new Store(path.join(os.tmpdir(), `cur3-${process.pid}-${Math.random()}.json`)).load();
+    for (const u of ["https://a.com", "https://b.com", "https://c.com"]) await store.add({ url: u });
+    return store;
+  };
+  const miss = { stop_reason: "schema_enforcement_failed", content: [toolUse("bad", "finish", { summary: "must not run" })] };
+  const recovers = fakeClient([miss, { stop_reason: "tool_use", content: [toolUse("t1", "finish", { summary: "Done" })] }]);
+  const ok = await createCurator(await make(), { enrich: async () => {} }, { client: recovers }).run({ reason: "test" });
+  assert.equal(ok.summary, "Done");
+  assert.equal(recovers.calls[1].messages.length, 1, "the bad response stays out of the conversation");
+  const stops = fakeClient([miss, miss]);
+  const bad = await createCurator(await make(), { enrich: async () => {} }, { client: stops }).run({ reason: "test" });
+  assert.equal(stops.calls.length, 2);
+  assert.match(bad.summary, /schema_enforcement_failed/);
+});
+
 test("agent stops on refusal and refuses to write a digest that is not due", async () => {
   const store = await new Store(path.join(os.tmpdir(), `cur2-${process.pid}-${Math.random()}.json`)).load();
   for (const u of ["https://a.com", "https://b.com", "https://c.com"]) await store.add({ url: u });

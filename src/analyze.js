@@ -58,7 +58,7 @@ export async function analyzeForProjects(link, projects, { client } = {}) {
   ].filter(Boolean).join("\n");
 
   try {
-    const { data, model } = await structured({ model: MODELS.analyze, system, content, schema, effort: "medium", maxTokens: 6000, client });
+    const { data, model } = await structured({ model: MODELS.analyze, system, content, schema, effort: "medium", maxTokens: 16000, client });
     const names = new Set(active.map((p) => p.name));
     return {
       verdict: data.verdict,

@@ -47,7 +47,7 @@ test("deep dive maps the plan, drops unknown projects, uses Sonnet at medium eff
   assert.match(plan.task.body, /### What to expect\n/);
   assert.deepEqual(calls[0].output_config.format.schema.properties.task.required, ["title", "why", "what", "steps", "expected", "changes", "done_when"]);
   assert.equal(plan.basis, "full-text");
-  assert.equal(calls[0].model, "claude-sonnet-5-5");
+  assert.equal(calls[0].model, "claude-sonnet-5-6");
   assert.equal(calls[0].output_config.effort, "medium");
   assert.deepEqual(calls[0].output_config.format.schema.properties.applications.items.properties.project.enum, ["delay-tracker"]);
 });

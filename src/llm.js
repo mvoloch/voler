@@ -4,12 +4,12 @@ import Anthropic from "@anthropic-ai/sdk";
 // Lean defaults: a cheap model to sort, a mid-size model to judge and curate.
 export const MODELS = {
   classify: process.env.CLASSIFIER_MODEL || "claude-haiku-5-5",
-  analyze: process.env.ANALYSIS_MODEL || "claude-sonnet-5-5",
-  curator: process.env.CURATOR_MODEL || "claude-sonnet-5-5",
+  analyze: process.env.ANALYSIS_MODEL || "claude-sonnet-5-6",
+  curator: process.env.CURATOR_MODEL || "claude-sonnet-5-6",
 };
 
 // Only these models accept the server-side fallback when they decline content.
-const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-1"]);
+const FALLBACK_MODELS = new Set(["claude-opus-5-6", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-6", "claude-sonnet-5-5", "claude-fable-5-1"]);
 
 export function fallbackParams(model) {
   return FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {};
@@ -53,14 +53,18 @@ export class RefusalError extends Error {}
 // Asks for JSON matching the schema. content can be text or blocks (e.g. image + text).
 export async function structured({ model, system, content, schema, effort = "low", maxTokens = 4000, client: c = getClient() }) {
   if (!c) throw new Error("no Claude API key");
-  const response = await c.beta.messages.create({
+  const request = {
     model,
     max_tokens: maxTokens,
     ...fallbackParams(model),
     output_config: { effort, format: { type: "json_schema", schema } },
     system,
     messages: [{ role: "user", content }],
-  });
+  };
+  let response = await c.beta.messages.create(request);
+  // Models after 5.5 can stop without matching the schema. The request is valid, so one more try can succeed.
+  if (response.stop_reason === "schema_enforcement_failed") response = await c.beta.messages.create(request);
+  if (response.stop_reason === "schema_enforcement_failed") throw new Error("the response did not match the requested format");
   if (response.stop_reason === "refusal") throw new RefusalError("the model declined");
   if (response.stop_reason === "max_tokens") throw new Error("response cut off by the token limit");
   const text = response.content.find((b) => b.type === "text")?.text;

@@ -170,7 +170,7 @@ export async function deepDive(link, projects, { client, filesDir } = {}) {
       content,
       schema: deepDiveSchema(active.map((p) => p.name)),
       effort: DEEP_EFFORT(),
-      maxTokens: 16000,
+      maxTokens: 20000,
       client,
     });
     const names = new Set(active.map((p) => p.name));

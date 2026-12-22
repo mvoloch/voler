@@ -28,7 +28,7 @@ export async function readScreenshot(buffer, mediaType, { client } = {}) {
       ],
       schema,
       effort: "low",
-      maxTokens: 6000,
+      maxTokens: 16000,
       client,
     });
     return data;
